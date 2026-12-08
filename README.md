@@ -152,7 +152,7 @@ uv run record-ec-visualizer-tui --record-config /path/to/record.toml --sonicshow
 
 `--record-config` reads the site's `record.toml` for the analyzer addresses and
 the `var_map`, so the values on screen use the site's own variable names. The
-sonicshow address is not in that file; it is a default in rECorD's code, and
+sonicshow address is not in that file; it is a default built into rECorD, and
 you pass it on the command line.
 
 `--gas-var` selects the variable to plot and defaults to `CO2`. It must match
@@ -207,8 +207,8 @@ Three properties of these streams limit what the program can do:
   reading the data files from a share.
 
 The actual groups and ports are deliberately not in this repository. The
-defaults are in rECorD's source, and the values a site really uses are in its
-`record.toml`, along with the analyzers it runs and their variable names.
+sonicshow address is built into rECorD, and the analyzer addresses are in the
+site's `record.toml`, along with the analyzers it runs and their variable names.
 
 ## Requirements
 
@@ -218,9 +218,8 @@ defaults are in rECorD's source, and the values a site really uses are in its
 
 This project does not import rECorD. rECorD and its two helper packages, `pygl`
 and `udpmulticast`, are published on an internal package index and cannot be
-installed from PyPI, so the multicast client and the parsers are reimplemented
-here. The client needed rewriting anyway: the one in `udpmulticast` uses
-`SO_REUSEPORT` and runs on Linux only.
+installed from PyPI, so this project has its own multicast client and parsers.
+The client runs on Linux and on Windows.
 
 ## Setup
 
@@ -418,9 +417,8 @@ sudo find / -name "record.toml" -not -path "*/site-packages/*" 2>/dev/null
 ```
 
 The `-not -path` keeps the example config shipped inside the `record` package
-out of the results. That one is stale, writing the timestamp keys in a form
-rECorD no longer reads, and it holds no site's real addresses. Use the file on
-the command line.
+out of the results. It holds no site's real addresses. Use the file on the
+command line.
 
 ### Check the connection first
 
@@ -432,8 +430,8 @@ record-ec-visualizer-tui --record-config /path/to/record.toml --sonicshow-group 
 ```
 
 The analyzer addresses come from `record.toml`. The sonicshow group and port
-are defaults in rECorD's code (`sonicshow_ip` and `sonicshow_port` in
-`BaseReader.__init__`) rather than config entries, so you pass them separately.
+are defaults built into rECorD rather than config entries, so you pass them
+separately.
 The easiest way to read them off a logging host is the `sonicshow` program
 installed alongside rECorD, whose `-g` and `-p` defaults are the same values:
 
@@ -485,8 +483,19 @@ rECorD receives its own analyzer data that way, but check first:
 ip route show | grep 224
 ```
 
-There should be a `224.0.0.0/4 dev lo` route. The `udpmulticast` README
-explains how to add it, together with `ip link set multicast on lo`.
+There should be a `224.0.0.0/4 dev lo` route. If it is missing, enable multicast
+on loopback and add the route:
+
+```bash
+sudo ip link set lo multicast on
+```
+
+```bash
+sudo ip route add 224.0.0.0/4 dev lo
+```
+
+Both last until the next reboot. To keep them, put them in the host's network
+configuration.
 
 If the route exists and nothing arrives, name the interface. `--interface`
 defaults to `0.0.0.0`, which leaves the choice to the kernel, and on a host
@@ -523,10 +532,10 @@ simulated data is decoded by exactly the code that will decode live data.
 
 ## Documentation
 
-[CLAUDE.md](CLAUDE.md) documents rECorD in detail: the acquisition loop, the
-multicast transport and its portability problems, record alignment and
-buffering, the status bit fields, the sonic `StaA`/`StaD` encoding, the layout
-of the TOA5 files, and the configuration format.
+[CLAUDE.md](CLAUDE.md) documents the design of this program: how live and
+simulated data share one path, what the streams look like, how gaps and the time
+window are handled, what keeps rendering cheap, and how the Eddy Derby is
+scored.
 
 ## License
 

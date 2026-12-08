@@ -20,7 +20,7 @@ from record_ec_visualizer_tui.codec import (
     parse_mean_stdev,
 )
 
-# rECorD hardcodes the sonic sampling rate; it is not read from the site TOML.
+# The sonic sampling rate. The site TOML does not carry it.
 SONIC_FREQ_HZ = 20.0
 
 #: The longest window the display can be asked to show. Buffers are sized from
@@ -272,8 +272,8 @@ class StreamHealth:
     errors: int = 0
     last_message: float | None = None
     last_error: str | None = None
-    #: A stream is stale once nothing has arrived for this long. rECorD's own
-    #: DeviceShow client uses a 1.2 s socket timeout for the 1 Hz streams.
+    #: A stream is stale once nothing has arrived for this long. The default
+    #: suits the 1 Hz streams: one interval plus some slack for jitter.
     stale_after: float = 1.2
 
     def mark_message(self, now: float | None = None) -> None:

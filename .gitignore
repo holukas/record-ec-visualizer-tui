@@ -219,10 +219,13 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Site config and reference snapshots. Neither belongs in this repo: a real
+# Site config and local reference material. Neither belongs in this repo: a real
 # record.toml carries the site's actual multicast groups and ports, and
-# references/ holds read-only copies of the in-house record/pygl/udpmulticast
-# sources. Both are read from outside the tree, so ignoring them costs nothing
-# and stops a stray copy from being staged.
+# references/ is for files that are not ours to publish. Both are read from
+# outside the tree, so ignoring them costs nothing and stops a stray copy from
+# being staged.
 record.toml
 references/
+
+# Per-machine Claude Code instructions, which import private notes
+CLAUDE.local.md
