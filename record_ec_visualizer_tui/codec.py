@@ -3,9 +3,9 @@
 rECorD uses two different encodings on its UDP multicast sockets, and mixing
 them up is the easiest mistake to make here:
 
-* ``sonicshow`` and ``analyzershow`` send a **Python dict repr** — the sender
-  does ``f"{some_dict}\\n".encode()``, so the payload uses single quotes and is
-  *not* valid JSON. It has to go through :func:`ast.literal_eval`.
+* ``sonicshow`` and ``analyzershow`` send a **Python dict repr**, so the payload
+  uses single quotes and is *not* valid JSON. It has to go through
+  :func:`ast.literal_eval`.
 * the raw gas analyzer stream sends **real JSON**, one object per line.
 
 Both are newline-delimited, and a message may be split across datagrams, so
@@ -27,8 +27,8 @@ from typing import Any
 
 LINE_SEPARATOR = b"\n"
 
-# "1.23(0.45)", and "nan" for either part: rECorD formats the standard deviation
-# of a single-record interval as float('NAN'), which renders as "nan".
+# "1.23(0.45)", and "nan" for either part: a single-record interval has no
+# standard deviation, and it arrives as "nan".
 _MEAN_STDEV_RE = re.compile(
     r"^\s*(?P<mean>nan|[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)"
     r"\s*\(\s*(?P<stdev>nan|[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)\s*\)\s*$",
@@ -44,9 +44,8 @@ class DecodeError(ValueError):
 class LineAssembler:
     """Accumulate byte chunks and hand back complete separator-delimited lines.
 
-    A datagram is not guaranteed to be a whole message: rECorD reads its own
-    sockets in 1024 byte chunks and only parses once it has seen a newline, so
-    a consumer has to do the same.
+    A datagram is not guaranteed to be a whole message, so nothing is parsed
+    until the newline that ends it has arrived.
     """
 
     def __init__(self, separator: bytes = LINE_SEPARATOR, max_buffer: int = 1 << 20) -> None:
@@ -128,9 +127,8 @@ class VariableMap:
     means "``raw["Data"]["CO2D"]`` is the site's ``CO2_CONC``". A flat map such
     as the sonic's ``{"Wc1": "U"}`` is the same thing with an empty path.
 
-    This mirrors ``record.utils.VariableMapping`` closely enough that the same
-    TOML works for both, including its tolerance for keys that are missing from
-    a given record.
+    The site's own TOML works here unchanged, and keys that are missing from a
+    given record are tolerated.
     """
 
     def __init__(self, config: Mapping[str, Any] | None = None) -> None:

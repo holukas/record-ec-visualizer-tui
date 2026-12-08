@@ -7,10 +7,9 @@ display code.
 
 Stream names are ``"sonicshow"`` and ``"ga:<analyzer>"``.
 
-On the multicast side, note that ``udpmulticast``'s own client recipe does not
-work here: it sets ``SO_REUSEPORT`` (which does not exist on Windows) and binds
-to the multicast group address (which Windows rejects). :func:`open_multicast_socket`
-does the portable equivalent.
+On the multicast side, the usual Linux recipe does not work on Windows, which
+has no ``SO_REUSEPORT`` and rejects binding to the multicast group address.
+:func:`open_multicast_socket` handles both platforms.
 """
 from __future__ import annotations
 
@@ -30,8 +29,7 @@ class MulticastEndpoint:
     """One multicast stream to subscribe to.
 
     Groups and ports are deliberately not defaulted anywhere in this package.
-    rECorD's defaults live in its own source (``sonicshow_ip`` / ``sonicshow_port``,
-    ``analyzershow_ip`` / ``analyzershow_port``) and a site's analyzer addresses
+    The sonicshow address is built into rECorD and a site's analyzer addresses
     live in its ``record.toml``; both must be supplied by the caller.
     """
 
@@ -155,9 +153,8 @@ def endpoints_from_record_config(
 ) -> list[MulticastEndpoint]:
     """Build analyzer endpoints from a parsed rECorD ``record.toml``.
 
-    Only the gas analyzer sections carry addresses; the sonicshow address is a
-    rECorD code default and is not present in the site config, so it has to be
-    passed separately.
+    Only the gas analyzer sections carry addresses; the sonicshow address is
+    not present in the site config, so it has to be passed separately.
 
     ``interface`` applies to every endpoint built here. It has to, because the
     operator naming an interface is troubleshooting *silence*, and these streams

@@ -4,9 +4,9 @@ Two sources, one application:
 
 live multicast (the default)
     Subscribes to real rECorD multicast streams. Addresses are required
-    arguments — there are deliberately no defaults in this package. rECorD's
-    own defaults live in its source (``sonicshow_ip`` / ``sonicshow_port``) and
-    the analyzer addresses live in the site's ``record.toml``, which
+    arguments — there are deliberately no defaults in this package. The
+    sonicshow address is built into rECorD and goes on the command line; the
+    analyzer addresses live in the site's ``record.toml``, which
     ``--record-config`` will read for you.
 
 ``--demo``

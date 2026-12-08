@@ -24,7 +24,7 @@ class TestLineAssembler:
         assert assembler.push(b"tial\n") == [b"partial"]
 
     def test_message_split_across_datagrams(self):
-        # rECorD reads its own sockets in 1024 byte chunks for exactly this reason.
+        # A datagram is not guaranteed to hold a whole message.
         assembler = LineAssembler()
         payload = b'{"Data": {"CO2": 421.0}}'
         assert assembler.push(payload[:10]) == []
@@ -71,7 +71,7 @@ class TestMeanStdev:
         assert parse_mean_stdev("-0.12(0.33)") == (-0.12, 0.33)
 
     def test_handles_nan_stdev(self):
-        # A one-record interval raises StatisticsError upstream and formats as "nan".
+        # A one-record interval has no standard deviation and arrives as "nan".
         mean, stdev = parse_mean_stdev("1.00(nan)")
         assert mean == 1.0
         assert math.isnan(stdev)

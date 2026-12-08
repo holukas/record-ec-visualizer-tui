@@ -134,12 +134,12 @@ Documentation and packaging. Nothing in the program changed.
 
 - README and CLAUDE.md rewritten in plainer language. The commands, numbers and
   content are the same.
-- CLAUDE.md is no longer in the source distribution. It documents rECorD's
-  internals and is only useful when working on this repository.
+- CLAUDE.md is no longer in the source distribution. It is only useful when
+  working on this repository.
 - `record.toml` and `references/` are in `.gitignore`. A site's real
-  `record.toml` holds its multicast groups and ports, and `references/` holds
-  copies of the in-house `record`, `pygl` and `udpmulticast` sources. Neither
-  was ever committed, and now neither can be by accident.
+  `record.toml` holds its multicast groups and ports, and `references/` is for
+  local reference material. Neither was ever committed, and now neither can be
+  by accident.
 
 ## v0.2.0 | 18 Aug 2026
 
@@ -183,8 +183,7 @@ First release.
 - Readers for both formats rECorD sends: the printed Python dictionary used by
   `sonicshow` and `analyzershow`, and the JSON used by the analyzer streams.
   Messages split across several datagrams are reassembled first.
-- A multicast client that runs on Linux and on Windows. The one in
-  `udpmulticast` is Linux only, so the socket setup is written from scratch
+- A multicast client that runs on Linux and on Windows, written from scratch
   here and tested over a real loopback connection.
 - `--record-config`, which takes the analyzer addresses and the variable names
   out of the site's `record.toml`, so the display uses the site's own names.
@@ -196,9 +195,7 @@ First release.
   sends real rECorD bytes, so demo data is read by the same code that reads a
   real site. `--seed`, `--speedup` and `--no-dropouts` adjust it.
 - Keys: `q` quits, `space` pauses, `r` clears the plots.
-- [CLAUDE.md](CLAUDE.md), which describes how rECorD works: the acquisition
-  loop, the multicast transport, record alignment, the status bit fields, the
-  layout of the TOA5 files, and the configuration format.
+- [CLAUDE.md](CLAUDE.md), with notes for working on this repository.
 
 ### Known limitations
 

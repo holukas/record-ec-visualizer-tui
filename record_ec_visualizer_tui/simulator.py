@@ -319,7 +319,7 @@ class RecordSimulator:
         show[f"{cfg.ga_name}_freq"] = observed_freq
         show[f"{cfg.ga_name}_buffer"] = f"{ga_fill}/{cfg.buffer_size}"
 
-        # f"{dict}\n".encode() — a Python repr, single quotes, not JSON.
+        # A Python repr: single quotes, not JSON.
         return f"{show}".encode("utf-8")
 
     def _reset_interval(self) -> None:
